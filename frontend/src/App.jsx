@@ -4,7 +4,7 @@ import axios from 'axios';
 import {LayoutDashboard,ReceiptText,WalletCards,Target,Repeat2,Trophy,ChartNoAxesCombined,Settings,Plus,LogOut,Menu,X,ArrowUpRight,ArrowDownRight,Utensils,Coffee,TrainFront,BookOpen,Home,ChevronRight,Sparkles} from 'lucide-react';
 import {LineChart,Line,XAxis,YAxis,Tooltip,ResponsiveContainer,PieChart,Pie,Cell} from 'recharts';
 
-axios.defaults.baseURL=''; axios.defaults.withCredentials=true;
+axios.defaults.baseURL=import.meta.env.VITE_API_URL||''; axios.defaults.withCredentials=true;
 const Auth=createContext();
 const format=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n||0);
 const colors=['#A98BFA','#FFE477','#C9EBD8','#FFD7DF','#DCCBFF'];

@@ -12,6 +12,7 @@ The interface is designed for desktop and mobile, with quick transaction entry, 
 - [Requirements](#requirements)
 - [Local setup](#local-setup)
 - [Environment variables](#environment-variables)
+- [Deploying on Render](#deploying-on-render)
 - [Using the application](#using-the-application)
 - [API reference](#api-reference)
 - [Data models](#data-models)
@@ -195,6 +196,46 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 If a MongoDB password contains reserved URL characters, URL-encode those characters in the connection string. Never paste database credentials or JWT secrets into source files, screenshots, issue trackers, or chat.
+
+## Deploying on Render
+
+Deploy the API and frontend as separate Render services. Create a MongoDB Atlas database first. Render's local filesystem is ephemeral, so uploaded receipt files may be lost when the service restarts unless you attach persistent storage or use external object storage.
+
+### 1. Deploy the API
+
+Create a **Web Service** connected to this repository with:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `backend` |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+
+Add these environment variables in the Render dashboard:
+
+| Key | Value |
+| --- | --- |
+| `MONGO_URI` | Your MongoDB Atlas connection string |
+| `JWT_SECRET` | A strong, randomly generated secret |
+| `NODE_ENV` | `production` |
+| `CLIENT_URL` | The deployed frontend's HTTPS origin (set after step 2) |
+
+Render provides `PORT`; do not hard-code it. Once deployed, opening the API service URL should return `{"message":"SpendIQ API is running"}`.
+
+### 2. Deploy the frontend
+
+Create a **Static Site** connected to the same repository with:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `frontend` |
+| Build Command | `npm install && npm run build` |
+| Publish Directory | `dist` |
+| `VITE_API_URL` | The API service's HTTPS URL from step 1 (for example, `https://spendiqw.onrender.com`) |
+
+Add a rewrite rule from `/*` to `/index.html` so React Router routes work when opened directly. Set the API service's `CLIENT_URL` to the frontend's exact HTTPS origin and redeploy the API.
+
+The API uses credentialed CORS and secure cookies in production. Keep `VITE_API_URL` pointed at the API service and `CLIENT_URL` set to the frontend origin; both must use HTTPS. Do not put database credentials or `JWT_SECRET` in frontend variables.
 
 ## Using the application
 
