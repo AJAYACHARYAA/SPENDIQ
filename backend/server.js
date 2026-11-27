@@ -16,6 +16,7 @@ const app=express();
 app.use(cors({origin:process.env.CLIENT_URL||'http://localhost:5173',credentials:true}));
 app.use(express.json({limit:'2mb'})); app.use(cookieParser());
 const uploadDir=path.resolve('uploads'); fs.mkdirSync(uploadDir,{recursive:true}); app.use('/uploads',express.static(uploadDir));
+app.get('/',(req,res)=>res.json({message:'SpendIQ API is running'}));
 const authLimiter=rateLimit({windowMs:15*60*1000,max:10,standardHeaders:true,legacyHeaders:false,message:{message:'Too many login attempts. Try again later.'}});
 const JWT_SECRET=process.env.JWT_SECRET||'development-only-change-me';
 const sign=u=>jwt.sign({uid:u._id},JWT_SECRET,{expiresIn:'7d'});
